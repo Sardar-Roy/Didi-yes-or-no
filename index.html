@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Message Straight From The Heart 💖</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        /* ---------- THEMES (set on <html>) ---------- */
+        /* default = pink & purple, white type */
+        :root {
+            --bg: linear-gradient(160deg, #ff8ccb 0%, #c75ee0 45%, #6a2bb8 100%);
+            --bg-solid: #b04fd6;
+            --text: #ffffff;
+            --sub: rgba(255, 255, 255, 0.9);
+            --card: rgba(255, 255, 255, 0.16);
+            --card-border: rgba(255, 255, 255, 0.38);
+            --chip: rgba(255, 255, 255, 0.22);
+            --yes: linear-gradient(135deg, #ff4f9a, #9b3cf0);
+            --no-bg: rgba(255, 255, 255, 0.2);
+            --icon: rgba(255, 255, 255, 0.35);
+        }
+        /* /dark */
+        :root[data-theme="dark"] {
+            --bg: linear-gradient(160deg, #1b0a2e 0%, #2e0f4f 50%, #4a0f49 100%);
+            --bg-solid: #22093a;
+            --card: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 120, 200, 0.35);
+            --chip: rgba(255, 255, 255, 0.12);
+            --yes: linear-gradient(135deg, #ff3d8b, #7c3aed);
+            --no-bg: rgba(255, 255, 255, 0.1);
+            --icon: rgba(255, 160, 220, 0.3);
+        }
+        /* /normal or /light */
+        :root[data-theme="light"] {
+            --bg: linear-gradient(160deg, #ffe6f4 0%, #f6d9ff 55%, #e7c6ff 100%);
+            --bg-solid: #f3d6ff;
+            --text: #3b1456;
+            --sub: #6b3d86;
+            --card: rgba(255, 255, 255, 0.78);
+            --card-border: rgba(180, 80, 200, 0.25);
+            --chip: rgba(255, 255, 255, 0.7);
+            --yes: linear-gradient(135deg, #ff4f9a, #9b3cf0);
+            --no-bg: #ffffff;
+            --icon: rgba(155, 60, 240, 0.28);
+        }
+
+        /* Background lives on <html> so it covers the whole scrollable page
+           and never depends on background-attachment (which glitches on phones) */
+        html {
+            min-height: 100%;
+            background-color: var(--bg-solid);
+            background-image: var(--bg);
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+        }
+        body {
+            position: relative;
+            min-height: 100vh;
+            min-height: 100dvh;
+            color: var(--text);
+            font-family: 'Poppins', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ---------- FLOATING ICONS (cover the whole page height) ---------- */
+        .floaters {
+            position: absolute; inset: 0;
+            pointer-events: none; overflow: hidden; z-index: 0;
+        }
+        .floater {
+            position: absolute;
+            color: var(--icon);
+            animation: drift var(--dur) ease-in-out var(--delay) infinite alternate;
+            will-change: transform;
+        }
+        @keyframes drift {
+            from { transform: translate(0, 0) rotate(0deg); }
+            to   { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+        }
+
+        /* ---------- TOP BAR (fades as you scroll) ---------- */
+        .topbar {
+            position: fixed; top: 16px; left: 0; right: 0;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 16px; z-index: 10;
+        }
+        .round, .chip {
+            background: var(--chip);
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .round:active, .chip:active { transform: scale(0.94); }
+        .round {
+            width: 44px; height: 44px; border-radius: 50%;
+            display: grid; place-items: center; font-size: 18px;
+        }
+        .chip {
+            border-radius: 999px; padding: 9px 16px;
+            font: 600 13px 'Poppins', sans-serif;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* ---------- GIFT OVERLAY ---------- */
+        .gift {
+            position: fixed; inset: 0; z-index: 50;
+            display: grid; place-items: center;
+            background: rgba(60, 0, 90, 0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: opacity 0.6s, visibility 0.6s;
+        }
+        .gift.hide { opacity: 0; visibility: hidden; }
+        .gift-box { text-align: center; color: #fff; padding: 30px; }
+        .gift-icon {
+            font-size: 88px; color: #fff;
+            filter: drop-shadow(0 10px 30px rgba(255, 80, 160, 0.6));
+            animation: bob 2.4s ease-in-out infinite;
+        }
+        @keyframes bob { 50% { transform: translateY(-14px) rotate(-4deg); } }
+        .gift h2 { font-size: 28px; font-weight: 800; margin: 16px 0 6px; }
+        .gift p { opacity: 0.9; margin-bottom: 24px; font-size: 15px; }
+        .btn-open {
+            background: #fff; color: #8a2fd0;
+            font: 800 17px 'Poppins', sans-serif;
+            padding: 16px 36px; border: 0; border-radius: 999px; cursor: pointer;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s;
+        }
+        .btn-open:active { transform: scale(0.95); }
+
+        /* ---------- MUSIC OFF PROMPT ---------- */
+        .prompt {
+            position: fixed; inset: 0; z-index: 60;
+            display: grid; place-items: center; padding: 20px;
+            background: rgba(60, 0, 90, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .prompt.show { opacity: 1; visibility: visible; }
+        .prompt-card {
+            width: 100%; max-width: 340px;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 26px;
+            padding: 26px 22px 20px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 20px 60px rgba(60, 0, 90, 0.4);
+            text-align: center;
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.6, 1);
+        }
+        .prompt.show .prompt-card { transform: none; }
+        .prompt-icon { font-size: 34px; margin-bottom: 10px; color: #fff; }
+        .prompt h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+        .prompt p { color: var(--sub); font-size: 15px; margin-bottom: 22px; }
+        .link-btn {
+            margin-top: 14px;
+            background: none; border: 0; cursor: pointer;
+            color: var(--sub); font: 600 13px 'Poppins', sans-serif;
+            text-decoration: underline; text-underline-offset: 3px;
+        }
+
+        /* ---------- MAIN CARDS ---------- */
+        .stage {
+            position: relative; z-index: 1;
+            display: grid; justify-items: center;
+            padding: 96px 16px 0;
+        }
+        .card {
+            grid-area: 1 / 1;
+            width: 100%; max-width: 400px;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 22px 20px 24px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 20px 60px rgba(60, 0, 90, 0.35);
+            text-align: center;
+            opacity: 0; transform: translateY(20px) scale(0.98);
+            pointer-events: none;
+            transition: opacity 0.6s, transform 0.6s;
+        }
+        .card.show { opacity: 1; transform: none; pointer-events: auto; }
+
+        .tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid var(--card-border);
+            padding: 7px 14px; border-radius: 999px;
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 1.5px; text-transform: uppercase;
+        }
+        .frame {
+            width: 100%; max-width: 300px; aspect-ratio: 1 / 1;
+            margin: 18px auto 16px; padding: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            border-radius: 22px;
+        }
+        .frame img, .frame video {
+            width: 100%; height: 100%;
+            object-fit: cover; border-radius: 16px; display: block;
+        }
+        .frame video { display: none; }
+        .frame .fallback {
+            display: none; height: 100%; place-items: center;
+            font-size: 72px; color: #fff;
+        }
+        .frame.no-img img { display: none; }
+        .frame.no-img .fallback { display: grid; }
+
+        h1 {
+            font-size: clamp(25px, 7vw, 31px);
+            font-weight: 800; line-height: 1.18;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 18px rgba(80, 0, 120, 0.35);
+        }
+        .sub {
+            font-style: italic; color: var(--sub);
+            font-size: 16px; margin-top: 10px; min-height: 48px;
+        }
+
+        .btn-row {
+            position: relative;
+            display: flex; justify-content: center; align-items: center;
+            gap: 14px; margin-top: 18px; min-height: 66px;
+        }
+        .btn {
+            font: 700 17px 'Poppins', sans-serif;
+            border: 0; border-radius: 18px;
+            padding: 15px 26px; cursor: pointer;
+            user-select: none; touch-action: manipulation;
+            transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.6, 1), box-shadow 0.2s;
+        }
+        .btn-yes {
+            background: var(--yes); color: #fff;
+            min-width: 140px;
+            box-shadow: 0 10px 26px rgba(255, 60, 140, 0.45);
+        }
+        .btn-yes:active { filter: brightness(1.08); }
+        .btn-no {
+            background: var(--no-bg); color: var(--text);
+            border: 1.5px solid var(--card-border);
+            min-width: 120px; position: relative; z-index: 2;
+        }
+        .btn-no.dodge { transition: transform 0.3s ease; }
+
+        .hint {
+            display: none;
+            margin-top: 18px;
+            font-size: 15px; font-weight: 600;
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid var(--card-border);
+            padding: 10px 16px; border-radius: 16px;
+        }
+        .hint.show { display: inline-block; animation: pop 0.4s cubic-bezier(0.3, 1.4, 0.6, 1); }
+
+        /* 404 message that replaces the No button */
+        .notfound { display: none; margin-top: 18px; }
+        .notfound.show { display: block; animation: pop 0.5s cubic-bezier(0.3, 1.4, 0.6, 1); }
+        .notfound .code {
+            font-size: 52px; font-weight: 800; line-height: 1;
+            text-shadow: 0 4px 22px rgba(80, 0, 120, 0.35);
+        }
+        .notfound p { margin-top: 8px; font-size: 16px; font-weight: 600; }
+        .notfound small { display: block; margin-top: 4px; color: var(--sub); font-size: 13px; }
+
+        @keyframes pop {
+            from { transform: scale(0.85); opacity: 0; }
+            to   { transform: none; opacity: 1; }
+        }
+        .pop { animation: pop 0.45s cubic-bezier(0.3, 1.4, 0.6, 1); }
+
+        /* ---------- PLANE + ROPE (rescues the No button) ---------- */
+        .plane {
+            position: fixed; left: 0; top: 0;
+            display: none; z-index: 66;
+            font-size: 34px; color: #fff;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 14px rgba(60, 0, 90, 0.45));
+        }
+        .plane i { display: block; transform: rotate(45deg); }
+        .rope {
+            position: fixed; width: 2px;
+            display: none; z-index: 65;
+            background: linear-gradient(#ffffff, rgba(255, 255, 255, 0.7));
+            border-radius: 2px;
+            transform-origin: top center;
+            pointer-events: none;
+        }
+
+        /* ---------- SPACER + CREDIT (bottom of the page) ---------- */
+        .scroll-space { position: relative; z-index: 1; height: 60vh; }
+        .credit {
+            position: relative; z-index: 1;
+            text-align: center;
+            font-size: 8px; letter-spacing: 0.2px;
+            opacity: 0.5;
+            padding: 0 0 calc(12px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* ---------- YAY SCREEN ---------- */
+        .done {
+            position: fixed; inset: 0; z-index: 5;
+            display: grid; place-items: center; text-align: center;
+            padding: 20px;
+            background: rgba(60, 0, 90, 0.25);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.8s;
+        }
+        .done.show { opacity: 1; pointer-events: auto; }
+        .nancy {
+            width: min(70vw, 280px); aspect-ratio: 1 / 1; object-fit: cover;
+            border-radius: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 16px 50px rgba(60, 0, 90, 0.45);
+            animation: beat 1.6s ease-in-out infinite;
+        }
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            15%      { transform: scale(1.05); }
+            30%      { transform: scale(1); }
+            45%      { transform: scale(1.04); }
+        }
+        .done h1 { margin: 20px 0 8px; font-size: 40px; }
+        .done p { color: var(--sub); font-size: 17px; margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="floaters" id="floaters"></div>
+
+<!-- TOP BAR: theme cloud (left) + music chip (right). Fades while scrolling. -->
+<div class="topbar" id="topbar">
+    <button class="round" id="themeBtn" aria-label="Change theme" title="Change theme">
+        <i class="fa-solid fa-cloud-sun"></i>
+    </button>
+    <button class="chip" id="musicBtn" aria-label="Toggle music">
+        <i class="fa-solid fa-music" id="musicIcon"></i>
+        <span id="musicLabel">Play Music</span>
+    </button>
+</div>
+
+<!-- GIFT OVERLAY -->
+<div class="gift" id="gift">
+    <div class="gift-box">
+        <i class="fa-solid fa-gift gift-icon"></i>
+        <h2>Ek gift hai tumhare liye 🎁</h2>
+        <p>Tap karke kholo</p>
+        <button class="btn-open" id="openBtn">Open Gift</button>
+    </div>
+</div>
+
+<!-- MUSIC OFF PROMPT -->
+<div class="prompt" id="prompt">
+    <div class="prompt-card">
+        <i class="fa-solid fa-music prompt-icon"></i>
+        <h2>Kiu Band Krna hai?</h2>
+        <p>Mera Music Taste Pasand Haina 😤</p>
+        <button class="btn btn-yes" id="keepPlaying">Chalne Do 🎶</button>
+        <br>
+        <button class="link-btn" id="stopMusic">Band kar do</button>
+    </div>
+</div>
+
+<!-- PLANE + ROPE (hidden until the 16th No) -->
+<div class="plane" id="plane"><i class="fa-solid fa-plane"></i></div>
+<div class="rope" id="rope"></div>
+
+<main class="stage">
+    <!-- STEP CARD: Yes / No flow -->
+    <section class="card" id="card">
+        <span class="tag">A message straight from the heart</span>
+        <div class="frame" id="frame">
+            <img id="img" alt="">
+            <video id="vid" muted loop playsinline></video>
+            <div class="fallback"><i class="fa-solid fa-heart"></i></div>
+        </div>
+        <h1 id="title"></h1>
+        <p class="sub" id="sub"></p>
+        <div class="btn-row" id="btnRow">
+            <button class="btn btn-yes" id="yes">Yes! 💍</button>
+            <button class="btn btn-no" id="no">No</button>
+        </div>
+        <div class="notfound" id="notFound">
+            <div class="code">Oops 404</div>
+            <p>No Button Not Found 🙈</p>
+            <small>Ab toh sirf Yes bacha hai 💍</small>
+        </div>
+        <div class="hint" id="hint"></div>
+    </section>
+
+    <!-- FINAL QUESTION: shown after Yes -->
+    <section class="card" id="ask">
+        <div class="frame" id="askFrame">
+            <img id="askImg" alt="">
+            <video muted loop playsinline></video>
+        </div>
+        <h1 id="askTitle"></h1>
+        <div class="btn-row">
+            <button class="btn btn-yes" id="haa"></button>
+        </div>
+    </section>
+</main>
+
+<div class="scroll-space"></div>
+<footer class="credit">Site Developed By Satyam 🤪 Using Ai</footer>
+
+<!-- YAY SCREEN -->
+<section class="done" id="done">
+    <div>
+        <img class="nancy" id="nancy" src="nancy.jpg" alt="">
+        <h1 id="doneTitle"></h1>
+        <p id="doneSub"></p>
+        <button class="btn btn-yes" id="replay">Replay 💖</button>
+    </div>
+</section>
+
+<script>
+/* =====================================================
+   CONFIG — file names match the folder exactly
+   (all files sit next to index.html)
+   ===================================================== */
+const CONFIG = {
+    song: 'song1.mp3',              // background song, loops forever
+    yaySound: 'yay.aac',            // plays once after the final button
+    dodgeFrom: 2,                   // No starts running away from this step (0-based)
+    rescueAfter: 15,                // the 16th No press sends the plane
+
+    // One entry per No press. The last one sticks.
+    steps: [
+        { media: 'LOVE.gif',   title: 'Do you love me? 🥰',                         sub: 'My heart beats only for you… ❤️',                        no: 'No 🥺' },
+        { media: 'sad.gif',    title: 'Please think again! 🤔',                     sub: "Take a deep breath… Don't break my heart so fast 💔",   no: 'Still No 💭' },
+        { media: 'baby.gif',   title: 'Didi, please agree now! Kitna bhav khaogi', sub: 'Bahut galat baat hai yaar 💔🥺 Stop teasing me now!', no: 'No 😤', hint: 'Maan jao na! 💖 😤' },
+        { media: 'ple.gif',    title: 'Pleeease 🥺',                                 sub: 'Mera dil tod mat do…',                                   no: 'No 😤', hint: "Dekho No button toh bhagne laga hai! 😉" },
+        { media: 'please.mp4', title: 'Ab toh maan jao 💖',                          sub: "Sirf 'Yes' hi bacha hai 😉",                              no: 'Nahi 🙈', hint: 'Arre pakdo mujhe 😜' },
+        { media: 'cat.png',    title: 'Final answer, didi? 💖',                     sub: 'Ab toh sirf Yes bacha hai 💍',                           no: 'No', hint: 'Yes dabao, I dare you 😉' }
+    ],
+
+    finalQuestion: '"Yes" to pakka samjhu na? 🥹',
+    finalButton: 'Haa Ofc 💖',
+
+    doneTitle: 'Yayyy! 🎉',
+    doneSub: 'Congratulations Kishuu 🎉 Ab toh pakka hai! Love you 💖'
+};
+
+/* =====================================================
+   HELPERS
+   ===================================================== */
+const $ = s => document.querySelector(s);
+const rnd = (a, b) => Math.random() * (b - a) + a;
+
+/* =====================================================
+   FLOATING ICONS (spread over the full page height)
+   ===================================================== */
+const ICONS = [
+    'fa-solid fa-seedling',
+    'fa-solid fa-lemon',
+    'fa-solid fa-cake-candles',
+    'fa-solid fa-cookie',
+    'fa-regular fa-face-kiss-wink-heart',
+    'fa-solid fa-heart',
+    'fa-solid fa-feather',
+    'fa-solid fa-leaf',
+    'fa-solid fa-clover'
+];
+
+function spawnFloaters(count = 30) {
+    const layer = $('#floaters');
+    for (let i = 0; i < count; i++) {
+        const el = document.createElement('i');
+        el.className = 'floater ' + ICONS[i % ICONS.length];
+        el.style.left = rnd(0, 100) + '%';
+        el.style.top = rnd(0, 100) + '%';
+        el.style.fontSize = rnd(14, 34) + 'px';
+        el.style.setProperty('--dur', rnd(7, 15) + 's');
+        el.style.setProperty('--delay', -rnd(0, 12) + 's');
+        el.style.setProperty('--dx', rnd(-30, 30) + 'px');
+        el.style.setProperty('--dy', rnd(-70, 70) + 'px');
+        el.style.setProperty('--rot', rnd(-30, 30) + 'deg');
+        layer.appendChild(el);
+    }
+}
+
+/* =====================================================
+   MEDIA (gif / png / jpg use <img>, mp4 uses <video>)
+   ===================================================== */
+function showMedia(frameEl, src) {
+    const img = frameEl.querySelector('img');
+    const vid = frameEl.querySelector('video');
+    frameEl.classList.remove('no-img');
+
+    if (/\.(mp4|webm)$/i.test(src)) {
+        img.style.display = 'none';
+        vid.style.display = 'block';
+        vid.src = src;
+        vid.play().catch(() => {});
+    } else {
+        vid.pause();
+        vid.style.display = 'none';
+        img.style.display = 'block';
+        img.src = src;
+    }
+}
+
+// If a file is missing, show the heart fallback instead
+document.querySelectorAll('.frame img').forEach(el => {
+    el.onerror = () => el.closest('.frame').classList.add('no-img');
+});
+
+/* =====================================================
+   TOP BAR FADE ON SCROLL
+   ===================================================== */
+function fadeTopbarOnScroll() {
+    const o = Math.max(0, 1 - window.scrollY / 220);
+    const bar = $('#topbar');
+    bar.style.opacity = o;
+    bar.style.pointerEvents = o < 0.2 ? 'none' : 'auto';
+}
+window.addEventListener('scroll', fadeTopbarOnScroll, { passive: true });
+
+/* =====================================================
+   THEME  (/ = pink, /dark = dark, /normal or /light = light)
+   ===================================================== */
+const THEME_ORDER = ['', 'dark', 'light'];
+
+function themeFromPath() {
+    const m = location.pathname.match(/\/(dark|normal|light)\/?$/);
+    if (!m) return '';
+    return m[1] === 'dark' ? 'dark' : 'light';
+}
+
+function applyTheme(t) {
+    if (t) document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+}
+
+function setThemeUrl(t) {
+    const base = location.pathname
+        .replace(/\/(dark|normal|light)\/?$/, '')
+        .replace(/\/$/, '');
+    const seg = t === 'dark' ? '/dark' : t === 'light' ? '/normal' : '';
+    history.replaceState(null, '', (base + seg) || '/');
+}
+
+$('#themeBtn').addEventListener('click', () => {
+    const current = document.documentElement.dataset.theme || '';
+    const next = THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length];
+    applyTheme(next);
+    setThemeUrl(next);
+});
+
+applyTheme(themeFromPath());
+
+/* =====================================================
+   MUSIC — loops forever; downloaded fully into memory
+   first so it does not buffer during playback
+   ===================================================== */
+const audio = new Audio(CONFIG.song);
+audio.loop = true;
+audio.volume = 0.8;
+audio.preload = 'auto';
+
+async function bufferSong() {
+    try {
+        const res = await fetch(CONFIG.song);
+        if (!res.ok) return;
+        const blob = await res.blob();
+        if (!audio.paused) return;        // already playing: keep the stream
+        audio.src = URL.createObjectURL(blob);
+        audio.loop = true;
+    } catch (e) { /* file:// or missing file: keep streamed source */ }
+}
+bufferSong();
+
+function updateMusicUI() {
+    const on = !audio.paused;
+    $('#musicLabel').textContent = on ? 'Romantic Tune ON' : 'Play Music';
+    $('#musicIcon').className = on ? 'fa-solid fa-heart' : 'fa-solid fa-music';
+}
+audio.addEventListener('play', updateMusicUI);
+audio.addEventListener('pause', updateMusicUI);
+
+function playMusic() {
+    audio.play().catch(() => {}); // browsers block sound until a tap
+}
+
+playMusic();   // try on visit
+
+// First tap anywhere starts the song if it has not started yet
+document.addEventListener('pointerdown', () => {
+    if (audio.paused) playMusic();
+}, { once: true });
+
+/* Music button: if playing, ask first. If paused, just play. */
+function openPrompt() { $('#prompt').classList.add('show'); }
+function closePrompt() { $('#prompt').classList.remove('show'); }
+
+$('#musicBtn').addEventListener('click', () => {
+    if (audio.paused) playMusic();
+    else openPrompt();
+});
+
+$('#keepPlaying').addEventListener('click', () => {
+    closePrompt();
+    playMusic();
+});
+
+$('#stopMusic').addEventListener('click', () => {
+    closePrompt();
+    audio.pause();
+});
+
+// Plays once, never loops
+const yay = new Audio(CONFIG.yaySound);
+yay.preload = 'auto';
+function playYay() {
+    yay.currentTime = 0;
+    yay.play().catch(() => {});
+}
+
+/* =====================================================
+   GIFT OPEN
+   ===================================================== */
+$('#openBtn').addEventListener('click', () => {
+    playMusic();
+    $('#gift').classList.add('hide');
+    $('#card').classList.add('show');
+});
+
+/* =====================================================
+   YES / NO FLOW
+   ===================================================== */
+const yesBtn = $('#yes');
+const noBtn = $('#no');
+const btnRow = $('#btnRow');
+const hint = $('#hint');
+const frame = $('#frame');
+
+let stepIdx = 0;     // which step / media is showing
+let noCount = 0;     // No presses so far (grows the Yes button)
+let lastMove = 0;
+let noGone = false;  // true once the plane has taken the No button
+
+const lastStep = () => CONFIG.steps.length - 1;
+const isDodgeStep = () => stepIdx >= CONFIG.dodgeFrom;
+
+function renderStep() {
+    const s = CONFIG.steps[stepIdx];
+
+    showMedia(frame, s.media);
+
+    $('#title').textContent = s.title;
+    $('#sub').textContent = s.sub;
+    noBtn.textContent = s.no;
+    noBtn.classList.toggle('dodge', isDodgeStep());
+    noBtn.style.transform = '';
+
+    yesBtn.style.transform = `scale(${Math.min(1 + noCount * 0.06, 1.6)})`;
+
+    hint.classList.remove('show');
+    hint.textContent = '';
+
+    $('#title').classList.remove('pop');
+    void $('#title').offsetWidth;
+    $('#title').classList.add('pop');
+}
+
+// Runs the No button away (after the dodge steps begin)
+function placeDodge() {
+    const rowW = btnRow.getBoundingClientRect().width;
+    const noW = noBtn.offsetWidth;
+    const maxX = Math.max(0, rowW / 2 - noW / 2 - 8);
+    const x = rnd(-maxX, maxX);
+    const y = rnd(-36, 36);
+    const r = rnd(-12, 12);
+    noBtn.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+
+    const line = CONFIG.steps[stepIdx].hint;
+    if (line) {
+        hint.textContent = line;
+        hint.classList.remove('show');
+        void hint.offsetWidth;
+        hint.classList.add('show');
+    }
+}
+
+// Every No press comes through here (click, mouse hover, or touch)
+function onNoPress() {
+    if (noGone) return;
+
+    const now = Date.now();
+    if (now - lastMove < 350) return;     // cooldown so it does not flicker
+    lastMove = now;
+
+    // The press after 15 No's calls the plane
+    if (noCount >= CONFIG.rescueAfter) {
+        rescueWithPlane();
+        return;
+    }
+
+    const dodgeNow = isDodgeStep();
+    noCount++;
+    stepIdx = Math.min(stepIdx + 1, lastStep());
+    renderStep();
+    if (dodgeNow) placeDodge();
+}
+
+noBtn.addEventListener('click', onNoPress);
+
+// Mouse: run away as soon as the pointer reaches it
+noBtn.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'mouse' && isDodgeStep()) onNoPress();
+});
+
+// Touch: run away before a tap lands
+noBtn.addEventListener('pointerdown', e => {
+    if (isDodgeStep()) {
+        e.preventDefault();
+        onNoPress();
+    }
+});
+
+/* =====================================================
+   PLANE RESCUE: flies in, drops a rope, lifts the No button away
+   ===================================================== */
+async function rescueWithPlane() {
+    noGone = true;
+    noBtn.classList.remove('dodge');
+    hint.classList.remove('show');
+
+    const plane = $('#plane');
+    const rope = $('#rope');
+
+    // Where the No button is right now (it may be dodged)
+    const r = noBtn.getBoundingClientRect();
+    const startT = noBtn.style.transform || 'translate(0px, 0px) rotate(0deg)';
+    const cx = r.left + r.width / 2;
+    const planeTop = Math.max(80, r.top - 190);
+    const tx = cx - 17;                    // centre the plane icon over the button
+
+    // 1. Plane flies in above the button
+    plane.style.top = planeTop + 'px';
+    plane.style.display = 'block';
+    const fly = plane.animate(
+        [{ transform: 'translateX(-120px)' }, { transform: `translateX(${tx}px)` }],
+        { duration: 1800, easing: 'ease-out', fill: 'forwards' }
+    );
+    await fly.finished;
+
+    // 2. Rope drops down to the top of the No button
+    const ropeTop = planeTop + 40;
+    const ropeLen = Math.max(24, r.top - ropeTop + 6);
+    rope.style.left = cx + 'px';
+    rope.style.top = ropeTop + 'px';
+    rope.style.height = ropeLen + 'px';
+    rope.style.display = 'block';
+    const drop = rope.animate(
+        [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }],
+        { duration: 700, easing: 'ease-in-out', fill: 'forwards' }
+    );
+    await drop.finished;
+
+    // 3. Plane, rope and button fly off together
+    const dx = window.innerWidth + 140 - cx;
+    const dy = -(planeTop + 220);
+    const opts = { duration: 1900, easing: 'ease-in', fill: 'forwards' };
+
+    const planeOut = plane.animate(
+        [{ transform: `translateX(${tx}px)` }, { transform: `translate(${tx + dx}px, ${dy}px)` }],
+        opts
+    );
+    const ropeOut = rope.animate(
+        [{ transform: 'scaleY(1)' }, { transform: `translate(${dx}px, ${dy}px) scaleY(1)` }],
+        opts
+    );
+    const btnOut = noBtn.animate(
+        [
+            { transform: startT, opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) ${startT} rotate(-14deg)`, opacity: 0 }
+        ],
+        opts
+    );
+    await Promise.all([planeOut.finished, ropeOut.finished, btnOut.finished]);
+
+    // 4. Clean up and show the 404 where the No button was
+    plane.style.display = 'none';
+    rope.style.display = 'none';
+    noBtn.style.display = 'none';
+    $('#notFound').classList.add('show');
+}
+
+/* =====================================================
+   YES → FINAL QUESTION → YAY
+   ===================================================== */
+function showFinalQuestion() {
+    $('#card').classList.remove('show');
+    showMedia($('#askFrame'), CONFIG.steps[lastStep()].media);
+    $('#askTitle').textContent = CONFIG.finalQuestion;
+    $('#haa').textContent = CONFIG.finalButton;
+    $('#ask').classList.add('show');
+}
+
+function celebrate() {
+    $('#ask').classList.remove('show');
+    $('#doneTitle').textContent = CONFIG.doneTitle;
+    $('#doneSub').textContent = CONFIG.doneSub;
+    $('#done').classList.add('show');
+    playYay();              // song keeps playing underneath
+}
+
+yesBtn.addEventListener('click', showFinalQuestion);
+$('#haa').addEventListener('click', celebrate);
+
+$('#replay').addEventListener('click', () => {
+    $('#done').classList.remove('show');
+
+    // Bring the No button back
+    ['#plane', '#rope'].forEach(s => {
+        const el = $(s);
+        el.getAnimations().forEach(a => a.cancel());
+        el.style.display = 'none';
+    });
+    noBtn.getAnimations().forEach(a => a.cancel());
+    noBtn.style.display = '';
+
+    $('#notFound').classList.remove('show');
+    noGone = false;
+    stepIdx = 0;
+    noCount = 0;
+    renderStep();
+    setTimeout(() => $('#card').classList.add('show'), 300);
+});
+
+/* =====================================================
+   INIT
+   ===================================================== */
+spawnFloaters(30);
+renderStep();
+fadeTopbarOnScroll();
+</script>
+
+</body>
+</html>
